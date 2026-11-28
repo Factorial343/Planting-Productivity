@@ -9,8 +9,7 @@ import { Button } from '../components/Button';
 import { TimerClock } from '../components/TimerClock';
 import { ProgressBar } from '../components/ProgressBar';
 import { colors, spacing } from '../theme';
-import { DEMO_TOOLS_ENABLED } from '../demo/config';
-import { setDemoState, useDemoState } from '../demo/demoState';
+import { useDemoState } from '../demo/demoState';
 import type { SessionEndReason } from '../types';
 
 type ActiveSessionScreenProps = {
@@ -22,7 +21,6 @@ type ActiveSessionScreenProps = {
   onEnd: (elapsedSeconds: number, reason: SessionEndReason) => void;
   isPromptVisible: boolean;
   onPause: () => void;
-  onPickup: () => void;
   onKeepGoing: () => void;
 };
 
@@ -41,7 +39,6 @@ export function ActiveSessionScreen({
   onEnd,
   isPromptVisible,
   onPause,
-  onPickup,
   onKeepGoing,
 }: ActiveSessionScreenProps) {
   const hasEnded = useRef(false);
@@ -91,28 +88,6 @@ export function ActiveSessionScreen({
       </View>
 
       <View style={styles.bottom}>
-        {DEMO_TOOLS_ENABLED ? (
-          <View style={styles.demoRow}>
-            <Button
-              title="Fake Pickup"
-              variant="darkOutline"
-              onPress={onPickup}
-              style={styles.demoButton}
-            />
-            <Button
-              title={`Face Down: ${demo.faceDown ? 'Yes' : 'No'}`}
-              variant="darkOutline"
-              onPress={() => setDemoState({ faceDown: !demo.faceDown })}
-              style={styles.demoButton}
-            />
-            <Button
-              title={`Campus: ${demo.onCampus ? 'In' : 'Out'}`}
-              variant="darkOutline"
-              onPress={() => setDemoState({ onCampus: !demo.onCampus })}
-              style={styles.demoButton}
-            />
-          </View>
-        ) : null}
         <Button
           title="End Session"
           variant="darkOutline"
@@ -157,13 +132,5 @@ const styles = StyleSheet.create({
   },
     bottom: {
     gap: spacing.sm,
-  },
-  demoRow: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  demoButton: {
-    flex: 1,
-    minHeight: 44,
   },
 });

@@ -145,7 +145,6 @@ export default function App() {
             session.pause();
             showPrompt();
           }}
-          onPickup={handlePickup}
           onKeepGoing={() => {
             session.keepGoing();
             notification.dismissPickupPrompt();
