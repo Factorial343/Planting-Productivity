@@ -87,8 +87,8 @@ export function StartSessionScreen({
         <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Place</Text>
           <Text style={styles.description}>
-            {demo.onCampus
-              ? 'On Campus (Inside A Saved Location)'
+                      {demo.onCampus
+              ? `On Campus: ${demo.placeName ?? 'Saved Location'}`
               : 'Off Campus (Not Inside a Saved Location)'}
           </Text>
         </Card>

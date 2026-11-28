@@ -51,4 +51,10 @@ export function useLiveSignals(
   useEffect(() => {
     if (hasFix) setDemoState({ onCampus: geofence.isInside });
   }, [hasFix, geofence.isInside]);
+
+  
+  // Keep the saved location's name in the shared store for the Start Session screen.
+  useEffect(() => {
+    setDemoState({ placeName: campus?.name ?? null });
+  }, [campus]);
 }
