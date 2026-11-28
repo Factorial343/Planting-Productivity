@@ -6,6 +6,7 @@ export type ScreenName =
   | 'summary'
   | 'goals'
   | 'campus'
+  | 'zones'
   | 'demo'
   | 'sensorDebug'
   | 'locationDebug'

@@ -1,4 +1,4 @@
-import { campusesRepo, sessionsRepo } from './src/db';
+import { sessionsRepo } from './src/db';
 import { DEMO_TOOLS_ENABLED } from './src/demo/config';
 import { getDemoState, resetPickups } from './src/demo/demoState';
 import { useCallback, useState } from 'react';
@@ -18,6 +18,7 @@ import { StartSessionScreen } from './src/screens/StartSessionScreen';
 import { SummaryScreen } from './src/screens/SummaryScreen';
 import { DemoToolsScreen } from './src/screens/DemoToolsScreen';
 import { NewGoalScreen } from './src/screens/NewGoalScreen';
+import { SavedZonesScreen } from './src/screens/SavedZonesScreen';
 import { colors, spacing } from './src/theme';
 import type { ScreenName } from './src/navigation/types';
 import { useLiveSignals } from './src/demo/useLiveSignals';
@@ -34,6 +35,7 @@ const screenTitles: Record<Exclude<ScreenName, 'home'>, string> = {
   summary: 'Session Summary',
   goals: 'Goals',
   campus: 'Campus Setup',
+  zones: 'Saved Campus Locations',
   demo: 'Demo Tools',
   sensorDebug: 'Sensor Debug',
   locationDebug: 'Location Debug',
@@ -62,8 +64,7 @@ export default function App() {
       try {
         let campusId: number | null = null;
         if (DEMO_TOOLS_ENABLED && getDemoState().onCampus) {
-          const campuses = await campusesRepo.list();
-          campusId = campuses[0]?.id ?? null;
+          campusId = getDemoState().placeId;
         } else if (session.session.campusId !== null) {
           campusId = session.session.campusId;
         }
@@ -125,13 +126,8 @@ export default function App() {
           onBegin={async (lengthMinutes) => {
             resetPickups();
             setSessionLength(lengthMinutes);
-            let campusId: number | null = null;
-            try {
-              const campuses = await campusesRepo.list();
-              campusId = campuses[0]?.id ?? null;
-            } catch (e) {
-              console.error('Failed to load campus for session', e);
-            }
+            const demoState = getDemoState();
+            const campusId = demoState.onCampus ? demoState.placeId : null;
             session.start(lengthMinutes, 'single', campusId);
             setScreen('active');
           }}
@@ -168,10 +164,15 @@ export default function App() {
         />
       ) : screen === 'goals' ? (
         <GoalsScreen navigate={setScreen} />
+            ) : screen === 'zones' ? (
+        <SavedZonesScreen
+          onAdd={() => setScreen('campus')}
+          onBack={() => setScreen('goals')}
+        />
       ) : screen === 'campus' ? (
         <CampusSetupScreen
-          onSave={() => setScreen('home')}
-          onCancel={() => setScreen('home')}
+          onSave={() => setScreen('zones')}
+          onCancel={() => setScreen('zones')}
         />
       ) : screen === 'newgoal' ? (
         <NewGoalScreen onDone={() => setScreen('home')} />
