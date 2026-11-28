@@ -10,8 +10,6 @@ import { Card } from '../components/Card';
 import { colors, spacing } from '../theme';
 import { useDemoState } from '../demo/demoState';
 
-type SessionMode = 'single' | 'weekly';
-
 type StartSessionScreenProps = {
   initialLength: number;
   onBegin: (lengthMinutes: number) => void;
@@ -27,7 +25,6 @@ export function StartSessionScreen({
   onBegin,
   onCancel,
 }: StartSessionScreenProps) {
-  const [mode, setMode] = useState<SessionMode>('single');
   const [length, setLength] = useState(initialLength);
   const demo = useDemoState();
 
@@ -44,25 +41,6 @@ export function StartSessionScreen({
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.pageTitle}>Start a Session</Text>
-
-        <Card style={styles.card}>
-          <Text style={styles.sectionTitle}>Mode</Text>
-          <View style={styles.modeButtons}>
-            <Button
-              title="Single Session"
-              variant={mode === 'single' ? 'primary' : 'outline'}
-              onPress={() => setMode('single')}
-              style={styles.modeButton}
-            />
-            <Button
-              title="Weekly Goal"
-              variant={mode === 'weekly' ? 'primary' : 'outline'}
-              onPress={() => setMode('weekly')}
-              style={styles.modeButton}
-            />
-          </View>
-        </Card>
-
         <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Length</Text>
           <View style={styles.stepper}>
@@ -129,22 +107,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   card: {
-    flexGrow: 1,
-    justifyContent: 'center',
+    paddingVertical: spacing.lg,
     gap: spacing.md,
   },
   sectionTitle: {
     color: colors.text,
     fontSize: 17,
     fontWeight: '700',
-  },
-  modeButtons: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  modeButton: {
-    flex: 1,
-    minHeight: 52,
   },
   stepper: {
     flexDirection: 'row',

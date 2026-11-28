@@ -119,18 +119,8 @@ export function SavedZonesScreen({ onAdd, onBack }: SavedZonesScreenProps) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+    <Text style={styles.pageTitle}>Saved Campus Locations</Text>
         <Card style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.sectionTitle}>Saved Campus Locations</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Add campus location"
-              onPress={onAdd}
-              style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.addLabel}>+</Text>
-            </Pressable>
-          </View>
 
           <View style={styles.tableHeader}>
             <Text style={styles.headerCell}>Location</Text>
@@ -160,7 +150,7 @@ export function SavedZonesScreen({ onAdd, onBack }: SavedZonesScreenProps) {
             </Text>
           ) : null}
 
-          <View style={styles.cardFooter}>
+        <View style={styles.cardFooter}>
             <Button
               title="Remove Location"
               variant="outline"
@@ -168,7 +158,15 @@ export function SavedZonesScreen({ onAdd, onBack }: SavedZonesScreenProps) {
               onPress={confirmRemove}
               style={styles.removeButton}
             />
-          </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add campus location"
+              onPress={onAdd}
+              style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.addLabel}>+</Text>
+            </Pressable>
+        </View>
         </Card>
       </ScrollView>
 
@@ -197,19 +195,15 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing.sm,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  sectionTitle: {
+    pageTitle: {
+    marginBottom: spacing.xs,
     color: colors.text,
-    fontSize: 17,
+    fontSize: 28,
     fontWeight: '700',
   },
   addButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,
@@ -271,7 +265,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   cardFooter: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
     paddingTop: spacing.sm,
   },
   removeButton: {
