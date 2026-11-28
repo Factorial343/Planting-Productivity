@@ -4,10 +4,11 @@ type DemoState = {
   faceDown: boolean;
   onCampus: boolean;
   placeName: string | null;   //name of the saved location, used on Start Session
+  placeId: number | null; // id of that saved location, saved with the session
   pickups: number; // fake pickups during the current session
 };
 
-let state: DemoState = { faceDown: true, onCampus: true, placeName: null, pickups: 0 };
+let state: DemoState = { faceDown: true, onCampus: true, placeName: null, placeId: null, pickups: 0 };
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -18,7 +19,7 @@ export function getDemoState(): DemoState {
   return state;
 }
 
-export function setDemoState(patch: Partial<Pick<DemoState, 'faceDown' | 'onCampus' | 'placeName'>>) {
+export function setDemoState(patch: Partial<Pick<DemoState, 'faceDown' | 'onCampus' | 'placeName' | 'placeId'>>) {
   state = { ...state, ...patch };
   emit();
 }

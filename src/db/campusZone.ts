@@ -19,3 +19,29 @@ export async function saveCampusZone(zone: Omit<Campus, 'id'>): Promise<void> {
     );
   }
 }
+
+
+
+// Adds a new campus zone.
+export async function addCampusZone(zone: Omit<Campus, 'id'>): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT INTO campuses (name, latitude, longitude, radius_m) VALUES (?, ?, ?, ?)',
+    [zone.name, zone.latitude, zone.longitude, zone.radiusM],
+  );
+}
+
+// Updates one saved campus zone by id.
+export async function updateCampusZone(id: number, zone: Omit<Campus, 'id'>): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE campuses SET name = ?, latitude = ?, longitude = ?, radius_m = ? WHERE id = ?',
+    [zone.name, zone.latitude, zone.longitude, zone.radiusM, id],
+  );
+}
+
+// Removes a campus zone. Saved sessions keep their old campus id.
+export async function deleteCampusZone(id: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM campuses WHERE id = ?', [id]);
+}
