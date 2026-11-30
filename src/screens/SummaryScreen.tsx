@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,12 +11,18 @@ import { Card } from '../components/Card';
 import { PlantView } from '../components/PlantView';
 import { ProgressBar } from '../components/ProgressBar';
 import { formatDuration, goalProgress } from '../goals/goalMath';
+import { loadMilestones } from '../goals/loadMilestones';
+import {
+  getNewlyCompletedMilestones,
+  type MilestoneProgress,
+} from '../goals/milestones';
 import { useStats } from '../goals/useStats';
 import { colors, spacing } from '../theme';
 
 type SummaryScreenProps = {
   elapsedSeconds: number;
   pickupCount: number;
+  milestoneBaseline: MilestoneProgress[] | null;
   onBackToGarden: () => void;
   onStartAnother: () => void;
 };
@@ -22,17 +30,75 @@ type SummaryScreenProps = {
 export function SummaryScreen({
   elapsedSeconds,
   pickupCount,
+  milestoneBaseline,
   onBackToGarden,
   onStartAnother,
 }: SummaryScreenProps) {
   const focusedMinutes = Math.floor(elapsedSeconds / 60);
   const stats = useStats();
+  const [completedMilestones, setCompletedMilestones] = useState<MilestoneProgress[]>([]);
+  const checkedBaseline = useRef<MilestoneProgress[] | null>(null);
   const goalMinutes = stats.currentGoal?.minutes ?? stats.weekMinutes;
   const goalTarget = stats.currentGoal?.targetMinutes ?? stats.weekTargetMinutes;
   const goalLabel = stats.rounds.length > 1 ? `Goal ${stats.currentGoal?.number}` : 'Weekly Goal';
   const weeklyProgress = goalProgress(goalMinutes, goalTarget);
+
+  useEffect(() => {
+    if (
+      !milestoneBaseline ||
+      !stats.currentGoal ||
+      checkedBaseline.current === milestoneBaseline
+    ) {
+      return;
+    }
+
+    checkedBaseline.current = milestoneBaseline;
+    let cancelled = false;
+
+    loadMilestones()
+      .then((current) => {
+        if (!cancelled) {
+          setCompletedMilestones(
+            getNewlyCompletedMilestones(milestoneBaseline, current),
+          );
+        }
+      })
+      .catch((error) => console.error('Failed to check completed milestones', error));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [milestoneBaseline, stats.currentGoal]);
+
   return (
     <View style={styles.container}>
+      <Modal
+        visible={completedMilestones.length > 0}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCompletedMilestones([])}
+      >
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Congratulations!</Text>
+            <Text style={styles.modalMessage}>
+              {completedMilestones.length === 1
+                ? 'You completed a milestone:'
+                : 'You completed these milestones:'}
+            </Text>
+            {completedMilestones.map((milestone) => (
+              <Text key={milestone.id} style={styles.completedMilestone}>
+                {milestone.title}
+              </Text>
+            ))}
+            <Button
+              title="Continue"
+              onPress={() => setCompletedMilestones([])}
+              style={styles.modalButton}
+            />
+          </Card>
+        </View>
+      </Modal>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -147,5 +213,34 @@ const styles = StyleSheet.create({
   },
   footerButton: {
     minHeight: 56,
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.lg,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  modalCard: {
+    gap: spacing.md,
+  },
+  modalTitle: {
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  modalMessage: {
+    color: colors.mutedText,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  completedMilestone: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  modalButton: {
+    marginTop: spacing.xs,
   },
 });

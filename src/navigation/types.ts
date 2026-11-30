@@ -5,6 +5,7 @@ export type ScreenName =
   | 'prompt'
   | 'summary'
   | 'goals'
+  | 'milestones'
   | 'campus'
   | 'demo'
   | 'sensorDebug'

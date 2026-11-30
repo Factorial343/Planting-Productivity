@@ -116,6 +116,11 @@ export function GoalsScreen({ navigate }: GoalsScreenProps) {
         )}
 
         <Button
+          title="Milestones"
+          variant="outline"
+          onPress={() => navigate('milestones')}
+        />
+        <Button
           title="Edit Campus Zone"
           variant="outline"
           onPress={() => navigate('campus')}
