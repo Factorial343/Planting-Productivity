@@ -123,7 +123,7 @@ export function GoalsScreen({ navigate }: GoalsScreenProps) {
         <Button
           title="Edit Campus Zone"
           variant="outline"
-          onPress={() => navigate('campus')}
+          onPress={() => navigate('zones')}
         />
         {DEMO_TOOLS_ENABLED ? (
           <Button

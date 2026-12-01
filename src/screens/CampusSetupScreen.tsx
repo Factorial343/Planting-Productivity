@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { campusesRepo, saveCampusZone } from '../db';
+import { addCampusZone } from '../db';
 import { useLocation } from '../location/useLocation';
 import type { Coordinates } from '../types';
 import { colors, radius, spacing } from '../theme';
@@ -31,7 +31,6 @@ export function CampusSetupScreen({
   const [coords, setCoords] = useState<Coordinates | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const previewSize = 64 + ((radiusMeters - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS)) * 112;
 
   // After the button is tapped we also listen for live updates. Some emulators
   // fail the one-time reading but still send location updates.
@@ -40,31 +39,6 @@ export function CampusSetupScreen({
     enabled: tracking,
     onFix: (fix) => setCoords(fix.coords),
   });
-
-  // Start from the saved campus zone, if there is one.
-  useEffect(() => {
-    let cancelled = false;
-    campusesRepo
-      .list()
-      .then((list) => {
-        const saved = list[0];
-        if (!saved || cancelled) return;
-        setName(saved.name);
-        setRadiusMeters(
-          Math.max(
-            MIN_RADIUS,
-            Math.min(MAX_RADIUS, Math.round(saved.radiusM / RADIUS_STEP) * RADIUS_STEP),
-          ),
-        );
-        if (saved.latitude !== 0 || saved.longitude !== 0) {
-          setCoords({ latitude: saved.latitude, longitude: saved.longitude });
-        }
-      })
-      .catch((e) => console.error('Failed to load campus', e));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const adjustRadius = (amount: number) => {
     setRadiusMeters((current) =>
@@ -87,7 +61,7 @@ export function CampusSetupScreen({
     if (!coords) return;
     setSaving(true);
     try {
-      await saveCampusZone({
+      await addCampusZone({
         name: name.trim() || 'Main Campus',
         latitude: coords.latitude,
         longitude: coords.longitude,
@@ -110,7 +84,7 @@ export function CampusSetupScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.pageTitle}>Set Campus Zone</Text>
+        <Text style={styles.pageTitle}>Add Campus Zone</Text>
 
         <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Name</Text>
@@ -158,19 +132,7 @@ export function CampusSetupScreen({
             />
           </View>
         </Card>
-
-        <View style={styles.mapPreview}>
-          <View
-            accessibilityLabel={`Circle preview for ${radiusMeters} meter radius`}
-            style={[
-              styles.previewCircle,
-              { width: previewSize, height: previewSize },
-            ]}
-          />
-        </View>
-        <Text style={styles.previewCaption}>
-          Circle Preview Only (No Map Library).
-        </Text>
+          
       </ScrollView>
 
       <View style={styles.footer}>
@@ -236,19 +198,6 @@ const styles = StyleSheet.create({
   stepButton: {
     flex: 1,
     minHeight: 48,
-  },
-  mapPreview: {
-    height: 190,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.lg,
-    backgroundColor: '#EEF7F1',
-  },
-  previewCircle: {
-    borderWidth: 2,
-    borderColor: colors.primary,
-    borderStyle: 'dashed',
-    borderRadius: radius.round,
   },
   previewCaption: {
     color: colors.mutedText,

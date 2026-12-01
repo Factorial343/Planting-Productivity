@@ -42,7 +42,7 @@ export function plantImage(plant: PlantId, stage: PlantStage): ImageSourcePropTy
 
 const STAGE_LABELS: Record<PlantId, Record<PlantStage, string>> = {
   tree: { 1: 'Seed', 2: 'Seedling', 3: 'Sapling', 4: 'Young Tree', 5: 'Mature Tree' },
-  floral: { 1: 'Seed', 2: 'Sprout', 3: 'Bud', 4: 'Blooming', 5: 'Full Bloom' },
+  floral: { 1: 'Seed', 2: 'Sprout', 3: 'Young Flower', 4: 'Bud', 5: 'Full Bloom' },
   cactus: { 1: 'Seed', 2: 'Sprout', 3: 'Small Cactus', 4: 'Young Cactus', 5: 'Mature Cactus' },
 };
 
