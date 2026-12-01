@@ -30,6 +30,14 @@ export async function listRounds(weekStart: Millis): Promise<GoalRoundRow[]> {
   return rows.map(toRound);
 }
 
+export async function hasFullyGrownPlant(): Promise<boolean> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ completed: number }>(
+    'SELECT 1 AS completed FROM goal_rounds WHERE completed_at IS NOT NULL LIMIT 1',
+  );
+  return row !== null;
+}
+
 export async function addRound(
   weekStart: Millis,
   startMs: Millis,
